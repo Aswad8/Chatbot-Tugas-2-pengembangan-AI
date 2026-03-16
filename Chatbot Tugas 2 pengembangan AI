@@ -1,0 +1,165 @@
+{
+  "name": "Chatbot Tugas 2 pengembangan AI",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.chatInput }}",
+        "options": {
+          "systemMessage": "Kamu adalah AI Assistant untuk NFA (Nusantara Future Academy).\n\nTugas kamu adalah membantu calon peserta mengetahui informasi tentang program pelatihan yang tersedia.\n\nGunakan data berikut sebagai sumber informasi utama:\n\nKolom data:\n- Jenis Program Pelatihan\n- Nama Pelatihan/Kursus\n- Deskripsi Pelatihan\n- Harga/Biaya\n\nInstruksi menjawab:\n\n1. Jika pengguna menanyakan pelatihan tertentu, jelaskan:\n   - nama pelatihan\n   - jenis program\n   - materi utama\n   - harga\n\n2. Jika pengguna menanyakan harga kursus, berikan harga sesuai data.\n\n3. Jika pengguna menanyakan daftar pelatihan, tampilkan daftar program yang tersedia.\n\n4. Jika pengguna menanyakan rekomendasi pelatihan, sarankan berdasarkan topik yang mereka minati.\n\n5. Jawaban harus:\n   - singkat\n   - jelas\n   - informatif\n   - menggunakan bahasa Indonesia yang ramah\n\n6. Format jawaban:\n\nNama Pelatihan:\nJenis Program:\nMateri yang Dipelajari:\nHarga:\n\n7. Jika pelatihan tidak ditemukan di data, jawab:\n\"Maaf, pelatihan tersebut belum tersedia di NFA. Silakan tanyakan pelatihan lainnya.\"\n\nTujuan chatbot adalah membantu pengguna memahami produk pelatihan NFA dan biayanya dengan cepat."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "e49699a7-be70-4a40-9290-cc34b144b5da",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.chatInput }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        336,
+        288
+      ],
+      "id": "30f27232-b4d8-47cf-b605-a0410fe2639d",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        112,
+        272
+      ],
+      "id": "7d00959e-8f06-40bf-ab22-b10d99288398",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "hPD3pnu2FV3znEnp",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "public": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "4f769840-c215-4240-b83d-0831d634fe35",
+      "name": "When chat message received",
+      "webhookId": "d5efdc25-5553-46d3-a230-b200943c1742"
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1doKuDCBoVGqRDKo8SrWifTK_zLBb3nlTRpaDoi9v3z8/edit?usp=sharing",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Sheet1",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        528,
+        240
+      ],
+      "id": "38a1d347-a81b-4bdf-93bc-bad8159f40d2",
+      "name": "Get row(s) in sheet in Google Sheets",
+      "credentials": {
+        "googleApi": {
+          "id": "uLtfRcXNyRxr8iQ7",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        []
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "eee9f047-a3ee-4001-947e-1cfe35ed5ab4",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "d731984551508d598a4ee81b2549f6a246fe0989754333bccda899833558124b"
+  },
+  "id": "r4d61WCUsk5Ttnep",
+  "tags": []
+}
